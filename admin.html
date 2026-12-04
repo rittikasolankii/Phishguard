@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · PhishGuard{% endblock %}
+{% block content %}
+<h1>Threat dashboard</h1>
+
+<div class="tiles">
+  {% for label, key in [("Total scans", "total_scans"), ("Dangerous", "dangerous"), ("Suspicious", "suspicious"),
+                        ("Low risk", "low_risk"), ("WhatsApp users", "whatsapp_users"), ("Pending reports", "pending_reports")] %}
+  <div class="card tile"><strong>{{ stats[key] }}</strong><span>{{ label }}</span></div>
+  {% endfor %}
+</div>
+
+<section class="card">
+  <h2>Reports to review</h2>
+  <div class="scroll"><table>
+    <tr><th>Link</th><th>Reported (UTC)</th><th>Decision</th></tr>
+    {% for r in reports %}
+    <tr>
+      <td><code>{{ r.url | defang }}</code></td>
+      <td>{{ r.created_at.strftime("%d %b %H:%M") }}</td>
+      <td>
+        <form method="post" action="{{ url_for('web.decide', report_id=r.id) }}" class="inline">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button name="decision" value="confirm">Confirm</button>
+          <button name="decision" value="reject" class="secondary">Reject</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="3">Nothing waiting.</td></tr>{% endfor %}
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>Blocklist and allowlist</h2>
+  <form method="post" action="{{ url_for('web.add_domain') }}" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input name="domain" placeholder="example.com" required aria-label="Website name">
+    <select name="list_type" aria-label="List"><option value="block">Block</option><option value="allow">Allow</option></select>
+    <button>Save</button>
+  </form>
+  <div class="scroll"><table>
+    <tr><th>Website</th><th>List</th><th>Why</th><th></th></tr>
+    {% for e in entries %}
+    <tr><td><code>{{ e.domain | defang }}</code></td><td>{{ e.list_type }}</td><td>{{ e.reason }}</td>
+      <td><form method="post" action="{{ url_for('web.delete_domain', entry_id=e.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="secondary">Remove</button></form></td></tr>
+    {% else %}<tr><td colspan="4">Both lists are empty.</td></tr>{% endfor %}
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>Most seen dangerous websites</h2>
+  <ol>{% for row in stats.top_dangerous_domains %}<li><code>{{ row.domain | defang }}</code> · {{ row.count }}</li>
+  {% else %}<li>No data yet.</li>{% endfor %}</ol>
+</section>
+
+<section class="card">
+  <h2>Recent scans</h2>
+  <div class="scroll"><table>
+    <tr><th>Time (UTC)</th><th>Source</th><th>Verdict</th><th>Score</th><th>Links</th></tr>
+    {% for s in scans %}
+    <tr><td>{{ s.created_at.strftime("%d %b %H:%M") }}</td><td>{{ s.source }}</td>
+      <td><span class="badge {{ s.verdict }}">{{ s.verdict.replace("_", " ") | title }}</span></td><td>{{ s.score }}</td>
+      <td>{% for u in s.urls %}<code>{{ u.url | defang }}</code><br>{% else %}none{% endfor %}</td></tr>
+    {% else %}<tr><td colspan="5">No scans yet.</td></tr>{% endfor %}
+  </table></div>
+</section>
+{% endblock %}

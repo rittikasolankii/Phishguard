@@ -1,0 +1,12 @@
+Flask>=3.1,<4
+Flask-SQLAlchemy>=3.1,<4
+SQLAlchemy>=2.0
+python-dotenv>=1.0
+requests>=2.32
+urllib3>=2.0
+certifi
+twilio>=9,<10
+scikit-learn>=1.5
+joblib>=1.3
+pytest>=8
+gunicorn>=22; platform_system != "Windows"

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% set labels = {"DANGEROUS": "Dangerous", "SUSPICIOUS": "Suspicious", "LOW_RISK": "Low risk"} %}
+{% block content %}
+<h1>Check before you click</h1>
+<p class="muted">Paste a WhatsApp message or a link. Nothing you paste is opened in your browser.</p>
+
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <label for="message">Message or link</label>
+  <textarea id="message" name="message" rows="5" maxlength="4000" required
+    placeholder="Dear customer, your KYC has expired. Update now: http://sbi-kyc-update.xyz/login">{{ message }}</textarea>
+  <button>Scan</button>
+</form>
+
+{% if result %}
+<section class="card verdict {{ result.verdict }}">
+  <h2>{{ labels[result.verdict] }} <span class="score">{{ result.score }}/100</span></h2>
+  <meter min="0" max="100" low="30" high="60" optimum="0" value="{{ result.score }}"></meter>
+
+  {% for item in result.urls %}
+  <div class="link">
+    <code>{{ item.url | defang }}</code>
+    <span class="badge {{ item.verdict }}">{{ labels[item.verdict] }} · {{ item.score }}</span>
+    {% if item.final_url %}<p>Leads to <code>{{ item.final_url | defang }}</code></p>{% endif %}
+    <ul>{% for reason in item.reasons %}<li>{{ reason }}</li>{% else %}<li>No warning signs in the link itself</li>{% endfor %}</ul>
+    <form method="post" action="{{ url_for('web.report') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="url" value="{{ item.url }}">
+      <button class="secondary">Report this link</button>
+    </form>
+  </div>
+  {% else %}
+  <p>No link found.</p>
+  {% endfor %}
+
+  {% if result.message_reasons %}
+  <h3>Warning signs in the message</h3>
+  <ul>{% for reason in result.message_reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if result.skipped_urls %}<p><strong>{{ result.skipped_urls }} more link(s) were not checked.</strong></p>{% endif %}
+  {% for note in result.notes %}<p>{{ note }}</p>{% endfor %}
+  <p class="muted">A low score is not a guarantee. Never share an OTP, PIN or password.</p>
+</section>
+{% endif %}
+{% endblock %}

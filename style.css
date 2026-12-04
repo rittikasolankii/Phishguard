@@ -1,0 +1,43 @@
+:root { --bg:#f4f6f8; --card:#fff; --text:#17202a; --muted:#5b6773; --line:#dde3e9;
+        --accent:#0b6e5f; --bad:#b3261e; --warn:#a55a00; --ok:#1b6e34; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#10151a; --card:#19212a; --text:#e8edf2; --muted:#9aa8b5; --line:#2d3945;
+          --accent:#2f9e8a; --bad:#ff7b72; --warn:#f0a44b; --ok:#5ecb7a; }
+}
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.55 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px;
+         background:var(--card); border-bottom:1px solid var(--line); }
+a { color:var(--accent); text-decoration:none; }
+.brand { font-weight:700; font-size:1.15rem; }
+nav a { margin-left:18px; }
+main { max-width:900px; margin:0 auto; padding:24px 16px 60px; }
+h1 { margin:0 0 4px; } h2 { margin:0 0 10px; font-size:1.2rem; }
+.muted { color:var(--muted); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin:16px 0; }
+label { display:block; font-weight:600; margin-bottom:6px; }
+textarea, input, select { width:100%; padding:10px; font:inherit; color:inherit; background:var(--bg);
+  border:1px solid var(--line); border-radius:8px; }
+button { margin-top:10px; padding:9px 18px; font:inherit; border:1px solid var(--accent);
+  background:var(--accent); color:#fff; border-radius:8px; cursor:pointer; }
+button.secondary { background:transparent; color:var(--accent); }
+.verdict { border-left:6px solid var(--ok); }
+.verdict.SUSPICIOUS { border-left-color:var(--warn); }
+.verdict.DANGEROUS { border-left-color:var(--bad); }
+.score { float:right; color:var(--muted); }
+meter { width:100%; height:14px; }
+code { overflow-wrap:anywhere; }
+.link { border-top:1px solid var(--line); padding:14px 0; }
+.badge { display:inline-block; padding:1px 9px; border:1px solid var(--ok); color:var(--ok);
+  border-radius:99px; font-size:.82rem; white-space:nowrap; }
+.badge.SUSPICIOUS { color:var(--warn); border-color:var(--warn); }
+.badge.DANGEROUS { color:var(--bad); border-color:var(--bad); }
+.flash { padding:10px 14px; border:1px solid var(--accent); border-radius:8px; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:12px; }
+.tile { margin:0; } .tile strong { display:block; font-size:1.8rem; } .tile span { color:var(--muted); }
+.scroll { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:.92rem; }
+th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.row input { flex:1; min-width:180px; width:auto; } .row select { width:auto; } .row button { margin:0; }
+.inline { display:flex; gap:6px; } .inline button, td button { margin:0; padding:4px 10px; }
